@@ -9,7 +9,7 @@ Run from repository root with an independently installed Pandoc (tested 3.9); fo
 Pandoc is an external GPL tool, not checked in or linked. Install separately on new hosts.
 
 ## Web
-Keep a built lilyco-ui checkout beside this repository (web/dist-lib required). Start the Rust server first. In a second terminal:
+Bun installs Lilyco UI from npm. Start the Rust server first. In a second terminal:
     cd web
     bun install --frozen-lockfile
     bun x vite build

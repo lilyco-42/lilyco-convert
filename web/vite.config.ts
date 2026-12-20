@@ -8,6 +8,7 @@ const proxy = {
   },
 };
 export default {
+  base: "./",
   server: { proxy },
   preview: { proxy },
   resolve: { dedupe: ["react", "react-dom"] },
