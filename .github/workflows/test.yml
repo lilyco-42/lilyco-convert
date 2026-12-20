@@ -1,0 +1,14 @@
+name: Rust
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Pandoc 3.9 for sandboxed DOCX conversion
+        run: |
+          python3 -m pip install --only-binary=:all: --no-deps --target "$RUNNER_TEMP/tools" pypandoc-binary==1.17
+          echo "$RUNNER_TEMP/tools/pypandoc/files" >> "$GITHUB_PATH"
+      - run: pandoc --version && cargo fmt --all --check && cargo test --workspace --locked
