@@ -1,3 +1,5 @@
+import { useControls } from "./Controls";
+const pages = import.meta.env.MODE === "pages";
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { RadialFillButton as Button } from "@lyco-team/lilyco-ui";
@@ -12,12 +14,12 @@ type Format = components["schemas"]["Format"];
 const dict = parse(labels) as Record<string, Record<string, string>>;
 const formats: Format[] = ["docx", "html", "md", "txt"];
 function App() {
-  const [lang, L] = useState(""),
-    [file, F] = useState<File>(),
+  const { lang, controls } = useControls();
+  const [file, F] = useState<File>(),
     [to, T] = useState<Format>("docx"),
     [busy, B] = useState(false),
     [state, S] = useState<"error" | "done" | "">("");
-  const t = dict[lang || (navigator.language.startsWith("zh") ? "zh" : "en")];
+  const t = dict[lang];
   function pick(f?: File) {
     if (!f || busy) return;
     F(f);
@@ -34,11 +36,13 @@ function App() {
       );
       if (!from) throw Error();
       const job: components["schemas"]["Job"] = { from, to };
-      const r = await fetch("/api/convert?" + new URLSearchParams(job), {
-        method: "POST",
-        headers: { "Content-Type": "application/octet-stream" },
-        body: file,
-      });
+      const r = pages
+        ? new Response(await (await import("./browser")).convert(file, job))
+        : await fetch("/api/convert?" + new URLSearchParams(job), {
+            method: "POST",
+            headers: { "Content-Type": "application/octet-stream" },
+            body: file,
+          });
       if (!r.ok) throw Error();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(await r.blob());
@@ -56,18 +60,10 @@ function App() {
     <main>
       <header>
         <b>◍　LILYCO / DOC</b>
-        <select
-          aria-label="Language"
-          value={lang}
-          onChange={(e) => L(e.target.value)}
-        >
-          <option value="">{t.auto}</option>
-          <option value="zh">中文</option>
-          <option value="en">English</option>
-        </select>
+        {controls}
       </header>
       <h1>{t.title}</h1>
-      <p>{t.subtitle}</p>
+      <p>{pages ? t.browser : t.subtitle}</p>
       <div className="grid">
         <section>
           <h2>01　{t.source}</h2>
@@ -107,7 +103,7 @@ function App() {
             ))}
           </select>
           <footer>
-            <Button disabled={busy || !file} onClick={run}>
+            <Button data-primary="" disabled={busy || !file} onClick={run}>
               {t.run}
             </Button>
             {busy && <DotMatrixLoader />}

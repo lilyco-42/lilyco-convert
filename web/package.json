@@ -2,14 +2,20 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@lyco-team/lilyco-ui": "file:../../lilyco-ui/web",
-    "react": "19",
-    "react-dom": "19",
-    "vite": "7",
+    "@lyco-team/lilyco-ui": "0.6.0",
     "@types/react": "19",
     "@types/react-dom": "19",
-    "typescript": "5",
+    "@types/turndown": "^5.0.6",
+    "docx": "^9.18.0",
+    "dompurify": "^3.5.2",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.2",
+    "openapi-typescript": "7",
+    "react": "19",
+    "react-dom": "19",
     "smol-toml": "1",
-    "openapi-typescript": "7"
+    "turndown": "^7.2.5",
+    "typescript": "5",
+    "vite": "7"
   }
 }
